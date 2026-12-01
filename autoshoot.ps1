@@ -61,11 +61,12 @@ function Check-DiskSpace { Get-DiskLines | ForEach-Object { Write-Output $_ } }
 
 # 3. Network
 function Check-NetworkConnectivity {
-    Write-Output "Pinging Google DNS (8.8.8.8)..."
-    if (Test-Connection -ComputerName 8.8.8.8 -Count 2 -Quiet) { Write-Output "Internet (IP): reachable." }
+    param([string]$PingTarget = "8.8.8.8", [string]$DnsName = "www.microsoft.com")
+    Write-Output "Pinging $PingTarget..."
+    if (Test-Connection -ComputerName $PingTarget -Count 2 -Quiet) { Write-Output "Internet (IP): reachable." }
     else { Write-Output "Internet (IP): unreachable. Check the cable, Wi-Fi or default gateway." }
     try {
-        Resolve-DnsName -Name "www.microsoft.com" -ErrorAction Stop | Out-Null
+        Resolve-DnsName -Name $DnsName -ErrorAction Stop | Out-Null
         Write-Output "DNS resolution: working."
     } catch {
         Write-Output "DNS resolution: failing. Check the DNS servers (ipconfig /all)."

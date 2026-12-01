@@ -40,6 +40,11 @@ Test "unreachable host is never reported as reachable" {
     $out = (Test-RemoteAccess -RemoteHost "no-such-host.invalid") -join "`n"
     Assert ($out -match 'not reachable' -and $out -notmatch 'is reachable|successful') $out
 }
+Test "network check reports failures for an unreachable IP and an unknown name" {
+    # 192.0.2.1 is TEST-NET-1 (never routed); .invalid names never resolve
+    $out = (Check-NetworkConnectivity -PingTarget "192.0.2.1" -DnsName "no-such-host.invalid") -join "`n"
+    Assert ($out -match 'Internet \(IP\): unreachable' -and $out -match 'DNS resolution: failing') $out
+}
 Test "audit report is written to the chosen folder" {
     $msg = Generate-AuditReport -Folder $sandbox
     $file = Get-ChildItem $sandbox -Filter "AuditReport-*.txt" | Select-Object -First 1

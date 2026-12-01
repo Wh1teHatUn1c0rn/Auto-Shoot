@@ -62,10 +62,11 @@ bash tests/test_autoshoot.sh               # Linux
 
 Only read-only checks run for real. The admin-only actions (capture, repair, installing) are run with elevation switched off, and must refuse without starting anything.
 
-- **Windows, 13 tests:**
+- **Windows, 14 tests:**
   - uptime, disk figures that add up, and service status for real and unknown services
   - process CPU %
   - an unreachable host that must never be called reachable
+  - network and DNS failures reported as failures
   - the audit report, written to a temporary folder
   - the error timeline
   - the admin-only refusals
