@@ -1,7 +1,13 @@
 # Auto-Shoot
 
+[![test](https://github.com/Wh1teHatUn1c0rn/Auto-Shoot/actions/workflows/test.yml/badge.svg)](https://github.com/Wh1teHatUn1c0rn/Auto-Shoot/actions/workflows/test.yml)
+[![release](https://img.shields.io/github/v/release/Wh1teHatUn1c0rn/Auto-Shoot)](https://github.com/Wh1teHatUn1c0rn/Auto-Shoot/releases/latest)
+[![platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-blue)](#windows)
+[![license](https://img.shields.io/github/license/Wh1teHatUn1c0rn/Auto-Shoot)](LICENSE)
+
 Menu-driven troubleshooting scripts for helpdesk, tech support and system administrators (T1 to T3):
-`autoshoot.ps1` for Windows and `autoshoot.sh` for Linux.
+`autoshoot.ps1` for Windows and `autoshoot.sh` for Linux. Download both from the
+[latest release](https://github.com/Wh1teHatUn1c0rn/Auto-Shoot/releases/latest), or clone the repository.
 
 ## What each script checks
 
@@ -44,6 +50,29 @@ chmod +x autoshoot.sh
 ```
 
 Filesystem checks (`fsck`) must never run on mounted disks, so the repair option tells you to run them from recovery mode instead.
+
+## Tests
+
+```powershell
+powershell -File tests\Run-Tests.ps1      # Windows PowerShell 5.1 (pwsh works too)
+```
+```bash
+bash tests/test_autoshoot.sh               # Linux
+```
+
+Only read-only checks run for real. The admin-only actions (capture, repair, installing) are run with elevation switched off, and must refuse without starting anything.
+
+- **Windows, 13 tests:**
+  - uptime, disk figures that add up, and service status for real and unknown services
+  - process CPU %
+  - an unreachable host that must never be called reachable
+  - the audit report, written to a temporary folder
+  - the error timeline
+  - the admin-only refusals
+  - the menu, driven with scripted answers through options, bad input and exit
+- **Linux, 11 tests:** drives `autoshoot.sh` through every option that needs neither sudo nor extra services. It then checks the output, the exit code, that the shell reported no errors, and the audit report.
+
+GitHub Actions runs them on Windows PowerShell 5.1, PowerShell 7 and Ubuntu, together with PSScriptAnalyzer and shellcheck.
 
 ## License
 

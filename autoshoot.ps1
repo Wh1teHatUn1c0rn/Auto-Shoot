@@ -200,9 +200,9 @@ function Test-RemoteAccess {
 
 # 11. Audit report
 function Generate-AuditReport {
-    $desktop = [Environment]::GetFolderPath("Desktop")
-    if (-not $desktop -or -not (Test-Path $desktop)) { $desktop = (Get-Location).Path }
-    $reportPath = Join-Path $desktop "AuditReport-$(Get-Date -Format yyyyMMdd-HHmm).txt"
+    param([string]$Folder = [Environment]::GetFolderPath("Desktop"))
+    if (-not $Folder -or -not (Test-Path $Folder)) { $Folder = (Get-Location).Path }
+    $reportPath = Join-Path $Folder "AuditReport-$(Get-Date -Format yyyyMMdd-HHmm).txt"
     $os = Get-CimInstance Win32_OperatingSystem
     $uptime = (Get-Date) - $os.LastBootUpTime
     $cpu = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
@@ -242,39 +242,44 @@ function Show-Menu {
     Write-Output "=================================="
 }
 
-$running = $true
-while ($running) {
-    Show-Menu
-    $choice = Read-Host "Enter your choice"
-    switch ($choice) {
-        "0" { Install-Prerequisites }
-        "1" { Check-SystemUptime }
-        "2" { Check-DiskSpace }
-        "3" { Check-NetworkConnectivity }
-        "4" {
-            $service = Read-Host "Service name (default: wuauserv)"
-            if ([string]::IsNullOrWhiteSpace($service)) { $service = "wuauserv" }
-            Check-ServiceStatus -ServiceName $service
+function Start-AutoShoot {
+    $running = $true
+    while ($running) {
+        Show-Menu
+        $choice = Read-Host "Enter your choice"
+        switch ($choice) {
+            "0" { Install-Prerequisites }
+            "1" { Check-SystemUptime }
+            "2" { Check-DiskSpace }
+            "3" { Check-NetworkConnectivity }
+            "4" {
+                $service = Read-Host "Service name (default: wuauserv)"
+                if ([string]::IsNullOrWhiteSpace($service)) { $service = "wuauserv" }
+                Check-ServiceStatus -ServiceName $service
+            }
+            "5" {
+                $server = Read-Host "Database server"
+                $database = Read-Host "Database name"
+                $username = Read-Host "Username"
+                $password = Read-Host "Password" -AsSecureString
+                Test-DatabaseConnectivity -ServerName $server -DatabaseName $database -Username $username -Password $password
+            }
+            "6" { Correlate-Logs }
+            "7" {
+                $seconds = Read-Host "Seconds to capture (default 30)"
+                if ($seconds -notmatch '^\d+$') { $seconds = 30 }
+                Capture-NetworkPackets -Seconds ([int]$seconds)
+            }
+            "8" { Rebuild-SystemComponents }
+            "9" { Analyze-Processes }
+            "10" { Test-RemoteAccess -RemoteHost (Read-Host "Remote host name or IP") }
+            "11" { Generate-AuditReport }
+            "12" { $running = $false }
+            default { Write-Output "Invalid choice. Pick a number from the menu." }
         }
-        "5" {
-            $server = Read-Host "Database server"
-            $database = Read-Host "Database name"
-            $username = Read-Host "Username"
-            $password = Read-Host "Password" -AsSecureString
-            Test-DatabaseConnectivity -ServerName $server -DatabaseName $database -Username $username -Password $password
-        }
-        "6" { Correlate-Logs }
-        "7" {
-            $seconds = Read-Host "Seconds to capture (default 30)"
-            if ($seconds -notmatch '^\d+$') { $seconds = 30 }
-            Capture-NetworkPackets -Seconds ([int]$seconds)
-        }
-        "8" { Rebuild-SystemComponents }
-        "9" { Analyze-Processes }
-        "10" { Test-RemoteAccess -RemoteHost (Read-Host "Remote host name or IP") }
-        "11" { Generate-AuditReport }
-        "12" { $running = $false }
-        default { Write-Output "Invalid choice. Pick a number from the menu." }
+        if ($running) { [void](Read-Host "Press Enter to continue") }
     }
-    if ($running) { [void](Read-Host "Press Enter to continue") }
 }
+
+# Run the menu when the script is started; dot-sourcing it (as the tests do) only loads the functions.
+if ($MyInvocation.InvocationName -ne '.') { Start-AutoShoot }
