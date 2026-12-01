@@ -1,166 +1,50 @@
 # Auto-Shoot
 
-autoshoot is a troubleshooting script with automated functionalities that could benefit:
+Menu-driven troubleshooting scripts for helpdesk, tech support and system administrators (T1 to T3):
+`autoshoot.ps1` for Windows and `autoshoot.sh` for Linux.
 
-System and Network Admins
-Helpdesk T1-T3
-Tech Support T1-T3
+## What each script checks
 
-Overall it can be benefitial for personal use as well as in a professional environment.
+| Check | Windows (`autoshoot.ps1`) | Linux (`autoshoot.sh`) |
+|---|---|---|
+| Uptime | days, hours, minutes since boot | uptime and load average |
+| Disk space | used and total per drive, % free | `df` for real filesystems only |
+| Network | ping 8.8.8.8 and DNS resolution | ping 8.8.8.8 and DNS resolution |
+| Services | status and start type | `systemctl` status with recent log lines |
+| Database | SQL Server login test | MySQL or MariaDB login test |
+| Logs | errors from System, Application and (elevated) Security audit failures on one timeline, with the noisiest sources | `journalctl` errors from the last hour |
+| Packet capture | built-in `pktmon`, saved as `.pcapng` for Wireshark (elevated) | `tcpdump` on the default interface for a set time (sudo) |
+| Repair | DISM RestoreHealth and SFC, after confirmation (elevated) | finishes interrupted package installs and regenerates GRUB, after confirmation (sudo) |
+| Processes | top 10 by live CPU %, with memory | top 10 by CPU |
+| Remote access | ping and the RDP port (TCP 3389) | SSH port 22 and key-based login |
+| Audit report | text report with OS, uptime, CPU, memory and disks | text report with uptime, disks, memory, processes and recent errors |
 
-# Prerequisites
+Passwords are read without echo and never placed on a command line.
 
-For Windows:
+## Windows
 
-    PowerShell Environment:
-        Ensure PowerShell 5.1 or later is installed (or PowerShell Core for cross-platform compatibility).
+Requirements: Windows PowerShell 5.1 or PowerShell 7. Packet capture, repair and installing prerequisites need an elevated PowerShell (Run as administrator); the script says so instead of failing halfway.
 
-    Administrative Privileges:
-        The script requires admin privileges for tasks like log access, service management, and network diagnostics.
-
-    External Tools and Modules:
-        Chocolatey: Used for installing external tools like Wireshark.
-        Wireshark: For packet capturing (requires tshark command-line utility).
-        SQL Server Management Studio (SSMS): For advanced database troubleshooting.
-        PowerShell Modules:
-            SqlServer: For database connectivity and queries.
-            PSWindowsUpdate: For managing Windows updates.
-        Optional Tools: Install additional tools using Chocolatey if needed.
-
-    Internet Access:
-        Required for installing dependencies and running online diagnostics (e.g., ping, updates)
-
-For Linux:
-
-    Bash Shell:
-        A standard Bash shell is required, which is pre-installed on most Linux distributions.
-
-    Administrative Privileges:
-        sudo access is necessary for installing packages, capturing network packets, and accessing system logs.
-
-    Dependencies:
-        Package Management Tool:
-            apt (for Debian/Ubuntu-based systems) or equivalent (e.g., yum for CentOS).
-        Installed Tools:
-            tcpdump: For network packet capturing.
-            Wireshark or tshark: For advanced network analysis.
-            mysql-client: For database connectivity testing.
-        Optional Utilities:
-            journalctl: For systemd log analysis (pre-installed on systemd-based distributions).
-            SSH client: Pre-installed on most distributions, required for remote access testing.
-
-    Internet Access:
-        Needed for downloading prerequisites and performing online diagnostics (e.g., ping).
-
-    Custom Configuration:
-        Ensure the script has execute permissions:
-
-chmod +x script_name.sh
-
-Adjust interface names (eth0 vs ens33) and package manager commands if using a non-standard distribution.
-
-# Detailed Setup Guide:
-
-## Windows:
-
-Install PowerShell:
-
-    PowerShell 5.1: Pre-installed on Windows 10/11. Update via Windows Update if outdated.
-    PowerShell Core: Download and install from the Microsoft PowerShell GitHub page.
-
-Run PowerShell as Administrator:
-
-    Right-click the PowerShell shortcut and select Run as Administrator.
-
-Install Chocolatey:
-
-    Run the following in an elevated PowerShell session:
-
-    Set-ExecutionPolicy Bypass -Scope Process -Force
-    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
-    Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
-
-Install Prerequisite Tools:
-
-    Install necessary tools using Chocolatey:
-
-    choco install wireshark -y
-    choco install sql-server-management-studio -y
-
-    Optional: Add other tools if required for your use case.
-
-Install PowerShell Modules:
-
-    Run these commands in PowerShell to install modules:
-
-    Install-Module -Name SqlServer -Force -Scope CurrentUser
-    Install-Module -Name PSWindowsUpdate -Force -Scope CurrentUser
-
-Verify Installation:
-
-    Check if all tools are accessible by running:
-
-    Get-Command choco
-    Get-Command tshark
-    Get-Module -ListAvailable SqlServer
-
-Internet Access:
-
-    Ensure the system can connect to external services for downloading dependencies and performing diagnostics.
-
-Execute the Script:
-
-    Save the script as script_name.ps1.
-    Run it from PowerShell:
-
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
 .\autoshoot.ps1
+```
 
-## Linux:
+Option 0 installs Chocolatey, Wireshark (to open captures), SQL Server Management Studio and the `SqlServer` and `PSWindowsUpdate` modules. The SQL Server test uses `System.Data.SqlClient`, which ships with Windows PowerShell 5.1.
 
-Grant Execute Permissions to the Script:
+Bootloader repair (`bootrec`) only exists inside the Windows Recovery Environment, so the repair option prints the exact steps for it instead of pretending to run it.
 
-    If the script file is script_name.sh, set execute permissions:
+## Linux
 
-    chmod +x script_name.sh
+Requirements: bash, plus `tcpdump`, `tshark` and a MySQL client for the matching options. Option 1 installs them with apt, dnf, yum or pacman.
 
-Update Package Manager:
-
-    Update the package list to ensure access to the latest versions of packages:
-
-    sudo apt update
-
-Install Required Tools:
-
-    Install dependencies:
-
-    sudo apt install -y tcpdump wireshark mysql-client
-
-Allow Non-Root Wireshark Usage (Optional):
-
-    Add your user to the Wireshark group to capture packets without sudo:
-
-    sudo groupadd wireshark
-    sudo usermod -aG wireshark $USER
-    sudo chmod +x /usr/bin/dumpcap
-
-Verify Installed Tools:
-
-    Check if tools are installed:
-
-    tcpdump --version
-    tshark --version
-    mysql --version
-
-Internet Access:
-
-    Ensure the system can connect to external services for updates, ping tests, and database connections.
-
-Custom Configuration (Optional):
-
-    Adjust interface names (eth0 vs ens33) or services based on your Linux distribution.
-
-Execute the Script:
-
-    Run the script:
-
+```bash
+chmod +x autoshoot.sh
 ./autoshoot.sh
+```
+
+Filesystem checks (`fsck`) must never run on mounted disks, so the repair option tells you to run them from recovery mode instead.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
