@@ -75,6 +75,15 @@ Only read-only checks run for real. The admin-only actions (capture, repair, ins
 
 GitHub Actions runs them on Windows PowerShell 5.1, PowerShell 7 and Ubuntu, together with PSScriptAnalyzer and shellcheck.
 
+## Verifying a download
+
+Release files are built by GitHub Actions, which signs a record of how each one was built.
+To check that a file you downloaded came from this repository's CI, use the GitHub CLI:
+
+```bash
+gh attestation verify autoshoot.ps1 --repo Wh1teHatUn1c0rn/Auto-Shoot
+```
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
