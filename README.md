@@ -9,6 +9,12 @@ Menu-driven troubleshooting scripts for helpdesk and sysadmins: `autoshoot.ps1` 
 `autoshoot.sh` (Linux). Download both from the
 [latest release](https://github.com/Wh1teHatUn1c0rn/Auto-Shoot/releases/latest), or clone the repo.
 
+## Architecture
+
+![Auto-Shoot architecture: the interactive menu, read-only checks, and admin actions behind an elevation check](docs/architecture.drawio.svg)
+
+The SVG carries its draw.io source, so it opens for editing in [draw.io](https://app.diagrams.net).
+
 ## What each script does
 
 Uptime, disk space, network (ping + DNS), service status, a database login test (SQL Server /
